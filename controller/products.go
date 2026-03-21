@@ -20,8 +20,12 @@ func (pc *ProductController) RegisterRoutes(r *gin.Engine){
 	routes := r.Group("/products")
 	routes.GET("", pc.ListProducts)
 	routes.GET("/:id", pc.GetProductById)
+	routes.DELETE("/:id", pc.DeleteProduct)
 	routes.POST("", pc.CreateProduct)
+	routes.PUT("", pc.UpdateProduct)
 }
+
+
 
 
 // controller handlers
@@ -65,4 +69,36 @@ func (pc *ProductController) CreateProduct(c *gin.Context){
 	}
 
 	c.JSON(http.StatusOK, createdProduct)
+}
+
+
+func (pc *ProductController) UpdateProduct(c *gin.Context){
+	var product model.Product
+	err := c.ShouldBindJSON(&product)
+
+	if err != nil{
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	updatedProduct, err := pc.Service.UpdateProduct(&product)
+	if err != nil{
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, updatedProduct)
+}
+
+
+func (pc *ProductController) DeleteProduct(c *gin.Context){
+	id := c.Param("id")
+
+	product, err := pc.Service.DeleteProduct(id)
+	if err != nil{
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusNoContent, product)
 }
